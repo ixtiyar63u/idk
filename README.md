@@ -31,6 +31,10 @@ After GitHub Pages is published, open the game in a supported browser and use **
 
 There is no compiled Android APK in this repository yet. The current game is a web app. Do not mistake an HTML download for an APK.
 
+## PvZ Fusion Android APK (community GitHub releases)
+
+For the separate PvZ Fusion Android game, see the [Heagon Android releases page](https://github.com/Heagon/plants-vs-zombies-fusion-android/releases). This is a community-maintained localized build, not the original game's official publisher page. Read each release's notes carefully: preview builds may be less stable than stable releases. Back up your save before updating.
+
 ## GitHub for Android
 
 Official Android app: [GitHub on Google Play](https://play.google.com/store/apps/details?id=com.github.android).
