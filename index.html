@@ -37,9 +37,15 @@ button{border:0;border-radius:10px;padding:9px 12px;background:#f0c94e;color:#2a
 .mixCard{display:flex;align-items:center;gap:8px;text-align:left;background:#294a31;color:#f4f4d9;border:1px solid #668d52;border-radius:10px;padding:8px;min-height:60px}
 .mixCard .mixEmoji{font-size:27px}.mixCard small{display:block;color:#c5d9ad;font-size:11px}
 @media(max-width:480px){#mixList{grid-template-columns:1fr}#mixPanel{inset:2vh 2vw;width:96vw;max-height:96vh}}
+#languageLinks{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#172d20;justify-content:center}
+#languageLinks a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 11px;border-radius:9px;background:#e7e0ad;color:#20321d;text-decoration:none;font-weight:900;font-size:13px;border:2px solid #8c8752}
+#languageLinks a:active{transform:scale(.97)}
 </style></head>
 <body><main id="app">
 <header><h1>🌻 GARDEN FUSION</h1><div class="stats"><span class="pill">☀️ <span id="sun">150</span></span><span class="pill">🌊 Wave <span id="wave">1</span></span><button id="mixToggle">🧬 MIX LAB · 400</button><button id="modToggle">⚙ MOD PANEL</button></div></header>
+<nav id="languageLinks" aria-label="Choose game language">
+<a href="./play-az.html">🇦🇿 AZ · Oyna</a><a href="./play-en.html">🇬🇧 EN · Play</a><a href="./play-tr.html">🇹🇷 TR · Oyna</a><a href="./play-ru.html">🇷🇺 RU · Играть</a><a href="./play-es.html">🇪🇸 ES · Jugar</a>
+</nav>
 <nav id="toolbar" aria-label="Plant selection">
 <button class="seed active" data-plant="sunflower"><b>🌻 Sunflower</b><small>Cost: 50</small></button>
 <button class="seed" data-plant="peashooter"><b>🌱 Peashooter</b><small>Cost: 100</small></button>
