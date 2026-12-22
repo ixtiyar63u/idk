@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#183d27"><meta name="description" content="Garden Fusion — a touch-friendly lane defense game with plant fusion and an in-game mod panel.">
-<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#183d27"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Garden Fusion — a touch-friendly lane defense game with plant fusion and an in-game mod panel.">
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Garden Fusion — Modded</title>
 <style>
 :root{--ink:#f6f1d5;--deep:#14291e;--panel:#203c2b;--gold:#ffd65a;--mint:#8fe09b}
@@ -58,6 +58,19 @@ button{border:0;border-radius:10px;padding:9px 12px;background:#f0c94e;color:#2a
 <section id="fieldWrap"><div id="field" aria-label="Garden battlefield"></div></section>
 <footer id="bottom"><div id="hint">Choose a plant, then tap an empty tile. Fuse by planting onto another plant!</div><div><button id="startWave">START WAVE</button> <button id="restart">RESTART</button></div></footer>
 </main>
+<section id="projectLinks" style="width:min(1100px,100%);margin:10px auto;padding:14px;background:#203b29;border:2px solid #8aaf60;border-radius:14px;color:#f6f1d5;text-align:center">
+<strong>📦 Garden Fusion — Project & Downloads</strong>
+<p style="margin:7px 0">Choose a standalone game file in your language, or view the source code.</p>
+<div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">
+<a href="./Garden-Fusion-AZ.html" download style="padding:9px 12px;border-radius:9px;background:#e7e0ad;color:#20321d;font-weight:800">🇦🇿 AZ HTML</a>
+<a href="./Garden-Fusion-EN.html" download style="padding:9px 12px;border-radius:9px;background:#e7e0ad;color:#20321d;font-weight:800">🇬🇧 EN HTML</a>
+<a href="./Garden-Fusion-TR.html" download style="padding:9px 12px;border-radius:9px;background:#e7e0ad;color:#20321d;font-weight:800">🇹🇷 TR HTML</a>
+<a href="./Garden-Fusion-RU.html" download style="padding:9px 12px;border-radius:9px;background:#e7e0ad;color:#20321d;font-weight:800">🇷🇺 RU HTML</a>
+<a href="./Garden-Fusion-ES.html" download style="padding:9px 12px;border-radius:9px;background:#e7e0ad;color:#20321d;font-weight:800">🇪🇸 ES HTML</a>
+<a href="https://github.com/ixtiyar63u/idk" target="_blank" rel="noopener" style="padding:9px 12px;border-radius:9px;background:#8fe0a2;color:#15321d;font-weight:800">GitHub source</a>
+<a href="https://play.google.com/store/apps/details?id=com.github.android" target="_blank" rel="noopener" style="padding:9px 12px;border-radius:9px;background:#8fe0a2;color:#15321d;font-weight:800">GitHub Android app</a>
+</div><p style="font-size:12px;color:#c5d9ad;margin-bottom:0">This is an HTML web game, not an Android APK. The GitHub app link is the official Play Store listing.</p>
+</section>
 <aside id="modPanel" aria-label="Mod panel"><div class="modTag">GARDEN FUSION // MODDED TOOLS</div><h2>🛠 MOD PANEL</h2>
 <label class="modrow">God Mode <input type="checkbox" id="god"></label>
 <label class="modrow">Infinite Sun <input type="checkbox" id="infinite"></label>
@@ -94,7 +107,7 @@ const basePairs=Object.keys(defs).flatMap((a,i)=>Object.keys(defs).slice(i+1).ma
 for(const [a,b] of basePairs){for(let v=0;v<20;v++){const da=defs[a],db=defs[b],attack=(da.damage||0)+(db.damage||0);
  fusionCatalog.push({key:[a,b].sort().join("+"),name:fusionNames[v]+" "+plantNames[a].replace(" ","")+" "+plantNames[b].replace(" ",""),emoji:fusionLooks[v]+plantLooks[a],kind:da.kind==="sun"||db.kind==="sun"?"solar":(da.damage||db.damage?"shoot":"shield"),hp:Math.round((da.hp+db.hp)/2+v*9),rate:Math.max(450,Math.round(((da.rate||6500)+(db.rate||6500))/2-v*95)),damage:Math.max(8,Math.round(attack/2+v*2)),tier:v+1});}}
 const fusionCounts={};
-let sun=150,wave=1,plants=new Map(),zombies=[],shots=[],selected="sunflower",running=false,last=0,spawnClock=0,sunClock=0,mods={god:false,infinite:false,recharge:false,unlock:false},kills=0;
+let sun=150,wave=1,plants=new Map(),zombies=[],shots=[],selected="sunflower",running=false,last=0,spawnClock=0,sunClock=0,mods={god:false,infinite:false,recharge:false,unlock:false},kills=0,lastRender=0;
 const field=$("field");
 for(let i=0;i<rows*cols;i++){const c=document.createElement("div");c.className="cell";c.dataset.i=i;c.innerHTML='<span></span><div class="hp"><i></i></div>';c.addEventListener("click",()=>tapCell(i));field.append(c)}
 function say(t){$("hint").textContent=t}
@@ -124,7 +137,7 @@ function tick(t){if(!running){requestAnimationFrame(tick);return}const dt=Math.m
  const before=zombies.length;zombies=zombies.filter(z=>z.hp>0&&z.x>-.5);kills+=before-zombies.length;
  if(zombies.some(z=>z.x<0)){if(!mods.god){running=false;say("The zombies reached your house! Press RESTART to try again.");}}
  if(zombies.length===0&&kills>=wave*4){wave++;kills=0;say("Wave "+(wave-1)+" cleared! Wave "+wave+" is ready.");ui()}
- render();drawZombies();requestAnimationFrame(tick)}
+ if(t-lastRender>100){lastRender=t;render();drawZombies()}requestAnimationFrame(tick)}
  function drawMixList(filter=""){const list=$("mixList");const q=filter.toLowerCase();const shown=fusionCatalog.filter(f=>(f.name+" "+f.key).toLowerCase().includes(q));list.innerHTML=shown.map((f,i)=>'<div class="mixCard"><span class="mixEmoji">'+f.emoji+'</span><span><b>'+String(i+1).padStart(3,"0")+'. '+f.name+'</b><small>'+f.key.replace("+"," + ")+' · Tier '+f.tier+' · HP '+f.hp+' · DMG '+f.damage+'</small></span></div>').join("");$("mixCount").textContent="Showing "+shown.length+" / "+fusionCatalog.length+" generated fusion plants";}
  $("mixToggle").onclick=()=>{$("mixPanel").classList.add("open");drawMixList($("mixSearch").value)};
  $("closeMix").onclick=()=>$("mixPanel").classList.remove("open");
