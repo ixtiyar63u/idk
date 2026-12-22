@@ -15,7 +15,7 @@ h1{font-size:clamp(18px,4vw,27px);margin:0;color:#ffed9b;text-shadow:2px 2px #38
 button{border:0;border-radius:10px;padding:9px 12px;background:#f0c94e;color:#2a2a16;font-weight:900;cursor:pointer;min-height:42px}button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowed}
 #toolbar{display:flex;gap:7px;padding:9px;background:#263f2a;overflow-x:auto}
 .seed{min-width:90px;background:#e7e0ad;border:2px solid #8c8752;padding:6px 8px;border-radius:10px;color:#26321d;display:grid;gap:2px;text-align:center}
-.seed.active{outline:3px solid #ffe66d;background:#fff3bb}.seed small{font-weight:700}.seed b{font-size:14px}
+.seed.active{outline:3px solid #ffe66d;background:#fff3bb}.seed.locked{display:none}.seed small{font-weight:700}.seed b{font-size:14px}
 #fieldWrap{padding:10px;background:linear-gradient(#80b85a,#477c3d)}
 #field{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(5,clamp(48px,9vw,83px));border:3px solid #365b2c;border-radius:10px;overflow:hidden;background:#76aa4d}
 .cell{position:relative;border:1px solid #426e35;background:rgba(170,220,103,.18);display:flex;align-items:center;justify-content:center;font-size:clamp(24px,5vw,42px);cursor:pointer;user-select:none}
@@ -36,6 +36,8 @@ button{border:0;border-radius:10px;padding:9px 12px;background:#f0c94e;color:#2a
 <button class="seed" data-plant="wallnut"><b>🥔 Wall-nut</b><small>Cost: 50</small></button>
 <button class="seed" data-plant="icepea"><b>🧊 Ice Pea</b><small>Cost: 125</small></button>
 <button class="seed" data-plant="fireflower"><b>🔥 Fire Flower</b><small>Cost: 150</small></button>
+<button class="seed locked" data-plant="magnetshroom"><b>🧲 Magnet-shroom</b><small>Cost: 175 · LOCKED</small></button>
+<button class="seed locked" data-plant="thunderlily"><b>⚡ Thunder Lily</b><small>Cost: 200 · LOCKED</small></button>
 </nav>
 <section id="fieldWrap"><div id="field" aria-label="Garden battlefield"></div></section>
 <footer id="bottom"><div id="hint">Choose a plant, then tap an empty tile. Fuse by planting onto another plant!</div><div><button id="startWave">START WAVE</button> <button id="restart">RESTART</button></div></footer>
@@ -55,7 +57,9 @@ const defs={
  peashooter:{emoji:"🌱",cost:100,hp:100,kind:"shoot",rate:1700,damage:20},
  wallnut:{emoji:"🥔",cost:50,hp:420,kind:"block"},
  icepea:{emoji:"🧊",cost:125,hp:100,kind:"ice",rate:1900,damage:16},
- fireflower:{emoji:"🔥",cost:150,hp:120,kind:"fire",rate:1600,damage:28}
+ fireflower:{emoji:"🔥",cost:150,hp:120,kind:"fire",rate:1600,damage:28},
+ magnetshroom:{emoji:"🧲",cost:175,hp:130,kind:"magnet",rate:2300,damage:30},
+ thunderlily:{emoji:"⚡",cost:200,hp:140,kind:"thunder",rate:1500,damage:38}
 };
 const fusions={
  "sunflower+peashooter":{name:"Solar Shooter",emoji:"🌞",kind:"solar",hp:150,rate:1300,damage:26},
@@ -84,7 +88,7 @@ function tick(t){if(!running){requestAnimationFrame(tick);return}const dt=Math.m
  if(sunClock>7){sunClock=0;if(!mods.infinite)sun+=25;ui()}
  for(const [i,p] of plants){const row=Math.floor(i/cols),col=i%cols;
   if(p.kind==="sun"||p.kind==="solar"||p.kind==="shield"){if(t-p.last>(mods.recharge?250: (p.rate||6500))){if(!mods.infinite)sun+=p.kind==="solar"?35:25;p.last=t;ui()}}
-  if(["shoot","ice","fire","solar","steam"].includes(p.kind)&&t-p.last>(mods.recharge?180:p.rate)){const target=zombies.find(z=>z.row===row&&z.x>col);if(target){shots.push({row,x:col+.5,target,damage:p.damage||20,kind:p.kind});p.last=t}}
+  if(["shoot","ice","fire","solar","steam","magnet","thunder"].includes(p.kind)&&t-p.last>(mods.recharge?180:p.rate)){const target=zombies.find(z=>z.row===row&&z.x>col);if(target){shots.push({row,x:col+.5,target,damage:p.damage||20,kind:p.kind});p.last=t}}
  }
  for(const s of shots){if(!s.target||!zombies.includes(s.target))continue;s.target.hp-=s.damage;if(s.kind==="ice")s.target.speed=.1}
  shots=shots.filter(s=>s.target&&zombies.includes(s.target));
@@ -98,7 +102,7 @@ function tick(t){if(!running){requestAnimationFrame(tick);return}const dt=Math.m
  $("startWave").onclick=()=>{if(!running){running=true;last=performance.now();say("Wave "+wave+" started! Defend your garden.");}};
  $("restart").onclick=()=>{sun=150;wave=1;plants.clear();zombies=[];shots=[];kills=0;running=false;render();ui();say("Garden reset. Choose your plants!");};
  $("modToggle").onclick=()=>$("modPanel").classList.toggle("open");$("closeMod").onclick=()=>$("modPanel").classList.remove("open");
- for(const id of ["god","infinite","recharge","unlock"]){$(id).onchange=e=>{mods[id]=e.target.checked;if(id==="infinite")ui();if(id==="unlock")say(mods.unlock?"All plant cards unlocked!":"Default plant set active.");}}
+ for(const id of ["god","infinite","recharge","unlock"]){$(id).onchange=e=>{mods[id]=e.target.checked;if(id==="infinite")ui();if(id==="unlock"){document.querySelectorAll(".locked").forEach(b=>{b.style.display=mods.unlock?"grid":"none"});if(!mods.unlock&&["magnetshroom","thunderlily"].includes(selected))select("sunflower");say(mods.unlock?"All secret plants unlocked!":"Secret plants locked.");}}}
  $("spawn").onclick=()=>{spawnZombie();say("A zombie has entered the garden!");};
  render();ui();requestAnimationFrame(tick);
  if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
