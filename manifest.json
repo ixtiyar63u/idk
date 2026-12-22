@@ -1,10 +1,18 @@
 {
   "name": "Garden Fusion Modded",
   "short_name": "Garden Fusion",
-  "start_url": "./",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#183d27",
   "theme_color": "#183d27",
   "orientation": "landscape",
-  "icons": []
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
