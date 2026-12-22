@@ -27,9 +27,19 @@ button{border:0;border-radius:10px;padding:9px 12px;background:#f0c94e;color:#2a
 #modPanel.open{display:block}#modPanel h2{margin:0 0 10px;color:#ffe27b} .modrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #33483a;font-size:14px}.modrow input{width:20px;height:20px;accent-color:#ffd65a}
 #modPanel button{margin-top:10px;width:100%}.modTag{font-size:10px;color:#a8c99d;letter-spacing:1px}
 @media(max-width:520px){body{padding:0}#app{border-radius:0;min-height:100vh}header{padding:8px}#toolbar{gap:5px}.seed{min-width:78px;padding:5px 4px}.cell{font-size:clamp(21px,6vw,32px)}}
+
+#mixToggle{background:#8fe0a2;color:#15321d}
+#mixPanel{display:none;position:fixed;z-index:20;inset:4vh 3vw;width:94vw;max-width:760px;margin:auto;max-height:92vh;overflow:auto;background:#14271b;border:2px solid #b6e36b;border-radius:16px;padding:14px;box-shadow:0 15px 50px #000d}
+#mixPanel.open{display:block}#mixPanel h2{margin:0 0 8px;color:#eaff9a}
+#mixSearch{width:100%;padding:12px;border-radius:9px;border:1px solid #8eb56b;font-size:16px;margin:8px 0;background:#f4f1d7;color:#1c2c1b}
+#mixCount{color:#d3e7bb;font-size:13px;margin:4px 0 10px}
+#mixList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.mixCard{display:flex;align-items:center;gap:8px;text-align:left;background:#294a31;color:#f4f4d9;border:1px solid #668d52;border-radius:10px;padding:8px;min-height:60px}
+.mixCard .mixEmoji{font-size:27px}.mixCard small{display:block;color:#c5d9ad;font-size:11px}
+@media(max-width:480px){#mixList{grid-template-columns:1fr}#mixPanel{inset:2vh 2vw;width:96vw;max-height:96vh}}
 </style></head>
 <body><main id="app">
-<header><h1>🌻 GARDEN FUSION</h1><div class="stats"><span class="pill">☀️ <span id="sun">150</span></span><span class="pill">🌊 Wave <span id="wave">1</span></span><button id="modToggle">⚙ MOD PANEL</button></div></header>
+<header><h1>🌻 GARDEN FUSION</h1><div class="stats"><span class="pill">☀️ <span id="sun">150</span></span><span class="pill">🌊 Wave <span id="wave">1</span></span><button id="mixToggle">🧬 MIX LAB · 400</button><button id="modToggle">⚙ MOD PANEL</button></div></header>
 <nav id="toolbar" aria-label="Plant selection">
 <button class="seed active" data-plant="sunflower"><b>🌻 Sunflower</b><small>Cost: 50</small></button>
 <button class="seed" data-plant="peashooter"><b>🌱 Peashooter</b><small>Cost: 100</small></button>
@@ -49,6 +59,7 @@ button{border:0;border-radius:10px;padding:9px 12px;background:#f0c94e;color:#2a
 <label class="modrow">Unlock All Plants <input type="checkbox" id="unlock"></label>
 <button id="spawn">SPAWN ZOMBIE</button><button id="closeMod">CLOSE PANEL</button>
 </aside>
+<aside id="mixPanel" aria-label="Mix Lab"><h2>🧬 MIX LAB — 400 FUSION PLANTS</h2><p>Combine two plants on the same tile to create a fusion. Every recipe has its own generated stats and look.</p><input id="mixSearch" type="search" placeholder="Search 400 fusion plants..." aria-label="Search fusion plants"><div id="mixCount">400 original fusion recipes</div><div id="mixList"></div><button id="closeMix">CLOSE MIX LAB</button></aside>
 <script>
 (()=>{
 const $=id=>document.getElementById(id), rows=5,cols=9;
@@ -68,6 +79,15 @@ const fusions={
  "sunflower+wallnut":{name:"Sun Shield",emoji:"🌻🛡️",kind:"shield",hp:500,rate:7000,damage:0},
  "fireflower+icepea":{name:"Steam Bloom",emoji:"♨️",kind:"steam",hp:160,rate:1250,damage:25}
 };
+const fusionNames=["Solar","Frost","Blazing","Thunder","Crystal","Toxic","Shadow","Prism","Storm","Cosmic","Turbo","Vampire","Jade","Meteor","Royal","Phantom","Nova","Ancient","Hyper","Quantum"];
+const fusionLooks=["🌞","❄️","🔥","⚡","💎","☠️","🌑","🌈","🌪️","🌌","🚀","🦇","🍀","☄️","👑","👻","🌟","🌿","💥","🧬"];
+const plantNames={sunflower:"Sunflower",peashooter:"Peashooter",wallnut:"Wall-nut",icepea:"Ice Pea",fireflower:"Fire Flower",magnetshroom:"Magnet-shroom",thunderlily:"Thunder Lily"};
+const plantLooks={sunflower:"🌻",peashooter:"🌱",wallnut:"🥔",icepea:"🧊",fireflower:"🔥",magnetshroom:"🧲",thunderlily:"⚡"};
+const fusionCatalog=[];
+const basePairs=Object.keys(defs).flatMap((a,i)=>Object.keys(defs).slice(i+1).map(b=>[a,b])).slice(0,20);
+for(const [a,b] of basePairs){for(let v=0;v<20;v++){const da=defs[a],db=defs[b],attack=(da.damage||0)+(db.damage||0);
+ fusionCatalog.push({key:[a,b].sort().join("+"),name:fusionNames[v]+" "+plantNames[a].replace(" ","")+" "+plantNames[b].replace(" ",""),emoji:fusionLooks[v]+plantLooks[a],kind:da.kind==="sun"||db.kind==="sun"?"solar":(da.damage||db.damage?"shoot":"shield"),hp:Math.round((da.hp+db.hp)/2+v*9),rate:Math.max(450,Math.round(((da.rate||6500)+(db.rate||6500))/2-v*95)),damage:Math.max(8,Math.round(attack/2+v*2)),tier:v+1});}}
+const fusionCounts={};
 let sun=150,wave=1,plants=new Map(),zombies=[],shots=[],selected="sunflower",running=false,last=0,spawnClock=0,sunClock=0,mods={god:false,infinite:false,recharge:false,unlock:false},kills=0;
 const field=$("field");
 for(let i=0;i<rows*cols;i++){const c=document.createElement("div");c.className="cell";c.dataset.i=i;c.innerHTML='<span></span><div class="hp"><i></i></div>';c.addEventListener("click",()=>tapCell(i));field.append(c)}
@@ -78,8 +98,8 @@ document.querySelectorAll(".seed").forEach(b=>b.addEventListener("click",()=>sel
 function render(){for(let i=0;i<45;i++){const cell=field.children[i],p=plants.get(i);cell.querySelector("span").textContent=p?p.emoji:"";cell.querySelector(".hp").style.display=p?"block":"none";cell.querySelector(".hp i").style.width=p?Math.max(0,p.hp/p.max*100)+"%":"0%";}}
 function addPlant(i,type){const d=defs[type];if(sun<d.cost&&!mods.infinite){say("Not enough sun!");return false}if(!mods.infinite)sun-=d.cost;plants.set(i,{...d,type,emoji:d.emoji,max:d.hp,hp:d.hp,last:0});return true}
 function tapCell(i){const old=plants.get(i);if(!old){if(addPlant(i,selected)){render();ui();say("Planted "+selected+". Combine two different plants on one tile to discover a fusion!")}return}
- const key=[old.type,selected].sort().join("+"),fusion=fusions[key];
- if(fusion&&old.type!==selected){if(!mods.infinite&&sun<40){say("Fusion needs 40 sun.");return}if(!mods.infinite)sun-=40;plants.set(i,{...fusion,type:"fusion",parts:key,emoji:fusion.emoji,max:fusion.hp,hp:fusion.hp,last:0});render();ui();say("✨ FUSION DISCOVERED: "+fusion.name+"!");return}
+ const key=[old.type,selected].sort().join("+"),options=fusionCatalog.filter(f=>f.key===key),fusion=options.length?options[(fusionCounts[key]||0)%options.length]:fusions[key];
+ if(fusion&&old.type!==selected){if(!mods.infinite&&sun<40){say("Fusion needs 40 sun.");return}if(!mods.infinite)sun-=40;if(options.length)fusionCounts[key]=((fusionCounts[key]||0)+1)%options.length;plants.set(i,{...fusion,type:"fusion",parts:key,emoji:fusion.emoji,max:fusion.hp,hp:fusion.hp,last:0});render();ui();say("✨ FUSION DISCOVERED: "+fusion.name+"!");return}
  say("Tile occupied. Choose a different plant to fuse here, or use an empty tile.");}
 function spawnZombie(){const row=Math.floor(Math.random()*rows);zombies.push({row,x:cols+.2,hp:100+wave*12,max:100+wave*12,speed:.22+wave*.012});}
 function drawZombies(){document.querySelectorAll(".zombie").forEach(e=>e.remove());zombies.forEach((z,k)=>{const idx=z.row*cols+Math.max(0,Math.min(cols-1,Math.floor(z.x)));const cell=field.children[idx];if(cell){const e=document.createElement("span");e.className="zombie";e.textContent="🧟";e.style.cssText="position:absolute;left:"+Math.max(0,Math.min(70,(z.x-Math.floor(z.x))*100))+"%;top:4px;font-size:clamp(22px,4vw,34px);z-index:3;filter:drop-shadow(1px 2px 1px #333)";cell.append(e)}})}
@@ -99,6 +119,10 @@ function tick(t){if(!running){requestAnimationFrame(tick);return}const dt=Math.m
  if(zombies.some(z=>z.x<0)){if(!mods.god){running=false;say("The zombies reached your house! Press RESTART to try again.");}}
  if(zombies.length===0&&kills>=wave*4){wave++;kills=0;say("Wave "+(wave-1)+" cleared! Wave "+wave+" is ready.");ui()}
  render();drawZombies();requestAnimationFrame(tick)}
+ function drawMixList(filter=""){const list=$("mixList");const q=filter.toLowerCase();const shown=fusionCatalog.filter(f=>(f.name+" "+f.key).toLowerCase().includes(q));list.innerHTML=shown.map((f,i)=>'<div class="mixCard"><span class="mixEmoji">'+f.emoji+'</span><span><b>'+String(i+1).padStart(3,"0")+'. '+f.name+'</b><small>'+f.key.replace("+"," + ")+' · Tier '+f.tier+' · HP '+f.hp+' · DMG '+f.damage+'</small></span></div>').join("");$("mixCount").textContent="Showing "+shown.length+" / "+fusionCatalog.length+" generated fusion plants";}
+ $("mixToggle").onclick=()=>{$("mixPanel").classList.add("open");drawMixList($("mixSearch").value)};
+ $("closeMix").onclick=()=>$("mixPanel").classList.remove("open");
+ $("mixSearch").oninput=e=>drawMixList(e.target.value);
  $("startWave").onclick=()=>{if(!running){running=true;last=performance.now();say("Wave "+wave+" started! Defend your garden.");}};
  $("restart").onclick=()=>{sun=150;wave=1;plants.clear();zombies=[];shots=[];kills=0;running=false;render();ui();say("Garden reset. Choose your plants!");};
  $("modToggle").onclick=()=>$("modPanel").classList.toggle("open");$("closeMod").onclick=()=>$("modPanel").classList.remove("open");
