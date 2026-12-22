@@ -118,7 +118,7 @@ document.querySelectorAll(".seed").forEach(b=>b.addEventListener("click",()=>sel
 function render(){for(let i=0;i<45;i++){const cell=field.children[i],p=plants.get(i);cell.querySelector("span").textContent=p?p.emoji:"";cell.querySelector(".hp").style.display=p?"block":"none";cell.querySelector(".hp i").style.width=p?Math.max(0,p.hp/p.max*100)+"%":"0%";}}
 function addPlant(i,type){const d=defs[type];if(sun<d.cost&&!mods.infinite){say("Not enough sun!");return false}if(!mods.infinite)sun-=d.cost;plants.set(i,{...d,type,emoji:d.emoji,max:d.hp,hp:d.hp,last:0});return true}
 function tapCell(i){const old=plants.get(i);if(!old){if(addPlant(i,selected)){render();ui();say("Planted "+selected+". Combine two different plants on one tile to discover a fusion!")}return}
- const key=[old.type,selected].sort().join("+"),options=fusionCatalog.filter(f=>f.key===key),fusion=options.length?options[(fusionCounts[key]||0)%options.length]:fusions[key];
+ const key=[old.type,selected].sort().join("+"),options=fusionCatalog.filter(f=>f.key===key),fusion=fusions[key]||(options.length?options[(fusionCounts[key]||0)%options.length]:null);
  if(fusion&&old.type!==selected){if(!mods.infinite&&sun<40){say("Fusion needs 40 sun.");return}if(!mods.infinite)sun-=40;if(options.length)fusionCounts[key]=((fusionCounts[key]||0)+1)%options.length;plants.set(i,{...fusion,type:"fusion",parts:key,emoji:fusion.emoji,max:fusion.hp,hp:fusion.hp,last:0});render();ui();say("✨ FUSION DISCOVERED: "+fusion.name+"!");return}
  say("Tile occupied. Choose a different plant to fuse here, or use an empty tile.");}
 function spawnZombie(){const row=Math.floor(Math.random()*rows);zombies.push({row,x:cols+.2,hp:100+wave*12,max:100+wave*12,speed:.22+wave*.012});}
