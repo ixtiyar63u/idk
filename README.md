@@ -1,23 +1,40 @@
 # Garden Fusion — Modded
 
-A lightweight, original, mobile-friendly 2D lane-defense game. It uses original emoji-based visuals and code; it does not include Plants vs. Zombies or PVZ Fusion proprietary assets.
+A lightweight, original, mobile-friendly 2D lane-defense web game. It uses emoji-based visuals and original code; it does not include Plants vs. Zombies or PVZ Fusion proprietary assets.
 
-## Play
+## Play online
 
-Open `index.html` in a modern browser, or enable GitHub Pages for this repository (Settings → Pages → Deploy from a branch → `main` → `/root`). Then open the published site on your phone.
+Open [the game homepage](./index.html) after the repository is made public and GitHub Pages is enabled.
+
+## Download the standalone game files
+
+These are HTML game files, **not Android APKs**. Download one and open it in a modern browser:
+
+- [Azərbaycan dili (AZ)](./Garden-Fusion-AZ.html)
+- [English (EN)](./Garden-Fusion-EN.html)
+- [Türkçe (TR)](./Garden-Fusion-TR.html)
+- [Русский (RU)](./Garden-Fusion-RU.html)
+- [Español (ES)](./Garden-Fusion-ES.html)
 
 ## Controls
 
 - Choose a plant card, then tap an empty lawn tile.
-- Plant one type on another to discover a fusion. Fusion costs 40 sun.
+- Plant a different type on an occupied tile to discover a fusion. Fusion costs 40 sun.
 - Press **START WAVE** to begin spawning zombies.
 - Open **MOD PANEL** for God Mode, Infinite Sun, Instant Recharge, Unlock All Plants, and Spawn Zombie.
-- Secret plant cards appear when **Unlock All Plants** is enabled.
 
 ## Mobile install
 
-After GitHub Pages is published, open the game in Chrome or another supported browser and use the browser menu's **Add to Home screen** / **Install app** option. The in-game mod panel is part of the game; it does not need Android's “Display over other apps” permission and will not float over other apps.
+After GitHub Pages is published, open the game in a supported browser and use **Add to Home screen** / **Install app**. The in-game mod panel is part of the game and does not need Android's “Display over other apps” permission.
 
-## APK
+## Android APK note
 
-This repository is a web game, not a compiled Android APK. It can be installed as a web app from a supported browser. A native APK would need a separate Android build/signing step.
+There is no compiled Android APK in this repository yet. The current game is a web app. Do not mistake an HTML download for an APK.
+
+## GitHub for Android
+
+Official Android app: [GitHub on Google Play](https://play.google.com/store/apps/details?id=com.github.android).
+
+## GitHub Pages
+
+In repository Settings → Pages, choose **Deploy from a branch**, branch `main`, folder `/(root)`, then save. The repository must be public for the standard free GitHub Pages setup.
