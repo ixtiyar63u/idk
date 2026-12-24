@@ -44,3 +44,9 @@ The current `index.html` is an early single-player browser prototype. It is not 
 ## Camera perspective
 
 - First-person only (FPS): the player experiences the game through the character's eyes. Do not add a third-person camera toggle.
+
+
+## Combat and stealth
+
+- Include both weapons and stealth: players can fight, hide, run, and avoid making noise.
+- The first prototype's weapon direction is a basic flashlight-sidearm test; full weapon inventory and balanced combat are later milestones.
