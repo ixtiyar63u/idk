@@ -39,3 +39,8 @@ Up to four players enter together, split objectives, revive or assist teammates,
 ## Honest build status
 
 The current `index.html` is an early single-player browser prototype. It is not yet a complete game, online multiplayer build, or Android APK. The current prototype uses procedural geometry and loads Three.js from a CDN.
+
+
+## Camera perspective
+
+- First-person only (FPS): the player experiences the game through the character's eyes. Do not add a third-person camera toggle.
