@@ -1,0 +1,5 @@
+const CACHE='nightfall-v1';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'];
+self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);for(const item of CORE){try{await cache.add(item)}catch(e){}}await self.skipWaiting()})())});
+self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(const key of await caches.keys())if(key!==CACHE)await caches.delete(key);await self.clients.claim()})())});
+self.addEventListener('fetch',event=>{if(event.request.method!=='GET')return;event.respondWith((async()=>{const cached=await caches.match(event.request);if(cached)return cached;try{const response=await fetch(event.request);if(response.ok&&(new URL(event.request.url).origin===location.origin||event.request.url.includes('cdn.jsdelivr.net'))){const cache=await caches.open(CACHE);cache.put(event.request,response.clone())}return response}catch(error){if(event.request.mode==='navigate')return caches.match('./index.html');throw error}})())});
